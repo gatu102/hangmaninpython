@@ -1,0 +1,155 @@
+import random
+import string
+
+HANGMANPICS = [
+    """
+     +---+
+     |   |
+         |
+         |
+         |
+         |
+    ========""",
+    """
+     +---+
+     |   |
+     O   |
+         |
+         |
+         |
+    ========""",
+    """
+     +---+
+     |   |
+     O   |
+     |   |
+         |
+         |
+    ========""",
+    """
+     +---+
+     |   |
+     O   |
+    /|   |
+         |
+         |
+    ========""",
+    """
+     +---+
+     |   |
+     O   |
+    /|\\  |
+         |
+         |
+    ========""",
+    """
+     +---+
+     |   |
+     O   |
+    /|\\  |
+    /    |
+         |
+    ========""",
+    """
+     +---+
+     |   |
+     O   |
+    /|\\  |
+    / \\  |
+         |
+    ========""",
+]
+
+DEFAULT_WORDS = [
+    "python", "hangman", "developer", "computer", "programming",
+    "challenge", "keyboard", "function", "variable", "random"
+]
+
+def choose_word(word_list=None):
+    if word_list is None:
+        word_list = DEFAULT_WORDS
+    return random.choice(word_list).lower()
+
+def display_state(secret_word, guessed_letters, wrong_guesses):
+    # show hangman pic
+    print(HANGMANPICS[min(len(wrong_guesses), len(HANGMANPICS)-1)])
+    # show word with blanks
+    displayed = " ".join([ch if ch in guessed_letters else "_" for ch in secret_word])
+    print("\nWord: ", displayed)
+    print(f"\nWrong guesses ({len(wrong_guesses)}):", " ".join(wrong_guesses))
+    print("Guessed letters: ", " ".join(sorted(guessed_letters)))
+
+def get_guess(already_guessed):
+    while True:
+        guess = input("Enter a letter (or full word guess): ").strip().lower()
+        if not guess:
+            print("Please enter something.")
+            continue
+        if len(guess) == 1:
+            if guess not in string.ascii_lowercase:
+                print("Please enter a valid letter (a-z).")
+                continue
+            if guess in already_guessed:
+                print("You've already guessed that letter.")
+                continue
+            return guess
+        # allow full-word guesses
+        if all(ch in string.ascii_lowercase for ch in guess):
+            return guess
+        print("Invalid input. Use letters only.")
+
+def play_hangman(word_list=None, max_wrong=None):
+    secret = choose_word(word_list)
+    guessed = set()
+    wrong = []
+    if max_wrong is None:
+        max_wrong = len(HANGMANPICS) - 1
+
+    print("\nWelcome to Hangman! Guess the word.\n")
+    while True:
+        display_state(secret, guessed, wrong)
+
+        # win condition
+        if all(ch in guessed for ch in secret):
+            print("\n🎉 Congratulations — you guessed the word:", secret)
+            break
+
+        # lose condition
+        if len(wrong) >= max_wrong:
+            print(HANGMANPICS[-1])
+            print("\nYou lost. The word was:", secret)
+            break
+
+        guess = get_guess(guessed.union(set(wrong)))
+        # full-word guess
+        if len(guess) > 1:
+            if guess == secret:
+                print("\n🎉 Amazing — you guessed the entire word!")
+                break
+            else:
+                print("Wrong full-word guess.")
+                wrong.append(guess)
+                continue
+
+        # single-letter guess
+        if guess in secret:
+            print("Good guess!")
+            guessed.add(guess)
+        else:
+            print("Nope — that letter is not in the word.")
+            wrong.append(guess)
+
+    print("\nGame over.\n")
+
+if __name__ == "__main__":
+    # Example: play with defaults
+    play_hangman()
+
+    # To play again loop
+    while True:
+        again = input("Play again? (y/n): ").strip().lower()
+        if again and again[0] == "y":
+            play_hangman()
+        else:
+            print("Thanks for playing!")
+            break
