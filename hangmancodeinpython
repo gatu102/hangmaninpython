@@ -153,3 +153,42 @@ if __name__ == "__main__":
         else:
             print("Thanks for playing!")
             break
+import random
+
+words = ["python", "hangman", "programming", "developer", "keyboard"]
+
+def hangman():
+    word = random.choice(words)
+    guessed = set()
+    tries = 6
+
+    print("Welcome to Hangman!")
+
+    while tries > 0:
+        display = "".join([ch if ch in guessed else "_" for ch in word])
+        print("Word:", " ".join(display))
+
+        if "_" not in display:
+            print("🎉 You guessed the word:", word)
+            return
+
+        guess = input("Enter a letter: ").lower()
+        if not guess.isalpha() or len(guess) != 1:
+            print("Please enter a single letter.")
+            continue
+
+        if guess in guessed:
+            print("Already guessed that.")
+            continue
+
+        guessed.add(guess)
+
+        if guess not in word:
+            tries -= 1
+            print("Wrong! Tries left:", tries)
+
+    print("💀 You lost. The word was:", word)
+
+if __name__ == "__main__":
+    hangman()
+
